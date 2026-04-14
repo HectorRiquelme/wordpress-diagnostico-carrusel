@@ -1,0 +1,70 @@
+version: "3.8"
+
+# Entorno WordPress local para el caso de estudio:
+# "Diagnostico y fix de carrusel en hero de Astra"
+# Autor: Hector Riquelme (HectorRiquelme)
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: carrusel_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wpuser
+      MYSQL_PASSWORD: wppass
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - carrusel_net
+
+  wordpress:
+    image: wordpress:6.4-php8.2-apache
+    container_name: carrusel_wp
+    depends_on:
+      - db
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_USER: wpuser
+      WORDPRESS_DB_PASSWORD: wppass
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DEBUG: 1
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_DEBUG_LOG', true);
+        define('WP_DEBUG_DISPLAY', false);
+        define('SCRIPT_DEBUG', true);
+    volumes:
+      - wp_data:/var/www/html
+      # Montamos nuestro tema hijo de Astra con los bugs intencionales
+      - ./wp-content/themes/astra-child:/var/www/html/wp-content/themes/astra-child
+      # Plugin mock que simula Smart Slider 3
+      - ./wp-content/plugins/mock-smart-slider:/var/www/html/wp-content/plugins/mock-smart-slider
+    networks:
+      - carrusel_net
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: carrusel_pma
+    depends_on:
+      - db
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      PMA_USER: wpuser
+      PMA_PASSWORD: wppass
+    networks:
+      - carrusel_net
+
+volumes:
+  db_data:
+  wp_data:
+
+networks:
+  carrusel_net:
+    driver: bridge

@@ -1,0 +1,40 @@
+/*!
+ * Mock Smart Slider 3 - CSS
+ * Autor: Hector Riquelme
+ */
+
+.n2-ss-slider {
+    position: relative;
+    width: 100%;
+    max-width: 1200px;
+    margin: 2rem auto;
+    background: #111;
+    color: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.n2-ss-slider-wrapper-inside {
+    position: relative;
+    min-height: 300px;
+}
+
+.n2-ss-slide {
+    position: absolute;
+    inset: 0;
+    padding: 2rem;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.n2-ss-slide.n2-ss-slide-active {
+    display: flex;
+}
+
+.n2-ss-slide h3 {
+    font-size: 1.75rem;
+    margin-bottom: 0.75rem;
+}
